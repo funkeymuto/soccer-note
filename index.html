@@ -92,7 +92,7 @@ nav button.on::before{content:"";position:absolute;top:0;left:32%;right:32%;heig
   <form class="in" id="lockForm" autocomplete="off">
     <h1 class="en">TRAINING NOTE</h1>
     <p>家族の合言葉を入れてね。一度入れたら、このスマホは覚えておきます。</p>
-    <input type="password" id="code" placeholder="合言葉" aria-label="合言葉" autocomplete="current-password">
+    <input type="text" id="code" placeholder="合言葉" aria-label="合言葉" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <button class="btn en" id="unlock" type="submit">ENTER&nbsp;／&nbsp;ひらく</button>
     <div class="err" id="lockErr" role="alert"></div>
   </form>
@@ -222,7 +222,8 @@ nav button.on::before{content:"";position:absolute;top:0;left:32%;right:32%;heig
 
   $('lockForm').addEventListener('submit', e => {
     e.preventDefault();
-    const v = $('code').value.trim();
+    // ひらがな→カタカナ、半角→全角にそろえる（打ち方の違いで弾かれないように）
+    const v = $('code').value.trim().normalize('NFKC').replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
     if (!v) { $('lockErr').textContent = '合言葉を入れてね'; return; }
     code = v; store.set(v);
     const b = $('unlock'); b.disabled = true; $('lockErr').textContent = '';
